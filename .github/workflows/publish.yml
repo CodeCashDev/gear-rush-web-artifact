@@ -1,0 +1,56 @@
+name: Publish GEAR RUSH web playtest
+
+on:
+  push:
+    branches: [main]
+    paths: [playtest-build.txt, .github/workflows/publish.yml]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag containing gear-rush-web.zip
+        type: string
+        required: true
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download and verify the Godot Web export
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ -z "$RELEASE_TAG" ]]; then
+            RELEASE_TAG=$(gh api "repos/$GITHUB_REPOSITORY/contents/playtest-build.txt?ref=$GITHUB_SHA" --header 'Accept: application/vnd.github.raw+json')
+          fi
+          download_dir=$(mktemp -d "$RUNNER_TEMP/gear-rush.XXXXXX")
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern gear-rush-web.zip --dir "$download_dir" -- "$RELEASE_TAG"
+          unzip -q "$download_dir/gear-rush-web.zip" -d site
+          for file in index.html index.js index.wasm index.pck index.audio.worklet.js index.audio.position.worklet.js Godot-notices.txt NotoSansJP-OFL.txt; do
+            test -s "site/$file"
+          done
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v5
