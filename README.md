@@ -29,4 +29,4 @@ git push origin main
 
 ## ライセンス情報
 
-[Godot Engine](https://godotengine.org/license/) ・ [Noto Sans JP](https://codecashdev.github.io/gear-rush-web-artifact/NotoSansJP-OFL.txt)
+[Godot Engine](https://codecashdev.github.io/gear-rush-web-artifact/Godot-notices.txt) ・ [Noto Sans JP](https://codecashdev.github.io/gear-rush-web-artifact/NotoSansJP-OFL.txt)
