@@ -13,6 +13,8 @@ cp -r web "$work/game/"
 cp web/export_presets.cfg "$work/game/"
 godot --headless --path "$work/game" --import
 godot --headless --path "$work/game" --export-release Web "$work/site/index.html"
+digest=$(sha256sum "$work/site/index.pck" | cut -c1-16)
+sed -i "s/__PACK_DIGEST__/$digest/g" "$work/site/index.html"
 cp "$work/game/art/fonts/NotoSansJP-OFL.txt" "$work/site/"
 cat >"$work/notices.gd" <<'GDSCRIPT'
 extends SceneTree

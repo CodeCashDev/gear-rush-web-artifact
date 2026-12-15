@@ -58,8 +58,14 @@ window.addEventListener("resize", resize);
 try {
     const missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
     if (missing.length) throw new Error(missing.join(", "));
-    const engine = new Engine($GODOT_CONFIG);
-    engine.startGame({
+    const config = $GODOT_CONFIG;
+    // Keep the in-game path stable while each new pack gets a fresh HTTP cache key.
+    const pack = config.executable + ".pck";
+    const url = pack + "?v=__PACK_DIGEST__";
+    config.fileSizes[url] = config.fileSizes[pack];
+    config.args = ["--main-pack", pack, ...config.args];
+    const engine = new Engine({
+        ...config,
         canvas,
         onProgress(current, total) {
             if (total > 0) {
@@ -68,7 +74,10 @@ try {
                 if (current >= total) message.textContent = "機体を起動しています";
             }
         }
-    }).then(() => { overlay.remove(); canvas.focus(); }, failed);
+    });
+    Promise.all([engine.init(config.executable), engine.preloadFile(url, pack)])
+        .then(() => engine.start())
+        .then(() => { overlay.remove(); canvas.focus(); }, failed);
 } catch (error) { failed(error); }
 </script>
 </body>
