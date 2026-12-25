@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+version=$(godot --version)
+if [[ ! $version =~ ^4\.8(\.[0-9]+)?\.stable(\.|$) ]]; then
+    echo "Web export requires Godot 4.8 stable. Found $version on PATH." >&2
+    exit 1
+fi
 src=${1:-../gear-rush}
 revision=$(git -C "$src" rev-parse --verify "${2:-HEAD}^{commit}")
 work=$(mktemp -d)
